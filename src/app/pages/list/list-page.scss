@@ -27,7 +27,7 @@
 .actions { display: flex; gap: 8px; }
 .actions button { flex: 1; }
 .gift-card .actions { margin-top: 14px; }
-.gift-editor { max-width: 940px; margin: 18px auto 0; padding: 0 20px; }
+.gift-editor { max-width: 980px; margin: 18px auto 0; padding: 0 20px; }
 .gift-editor form { display: grid; grid-template-columns: minmax(180px, 1fr) auto auto auto; align-items: end; gap: 8px; }
 .gift-editor label { min-width: 0; }
 .gift-editor label span { display: block; }
@@ -35,6 +35,9 @@
 .gift-editor form button { min-width: 96px; }
 .gift-editor form button[type="button"] { margin-bottom: 0; }
 .gift-editor .gift-description-field { grid-column: 1 / -1; }
+.status-filter { display: flex; gap: 8px; max-width: 980px; margin: 16px auto 0; padding: 0 20px; overflow-x: auto; }
+.status-filter button { flex: none; }
+.status-filter button.active { border-color: var(--green); background: var(--green); color: #ffffff; }
 @media (max-width: 520px) {
   .gift-editor form { grid-template-columns: 1fr; }
   .gift-editor form button { width: 100%; }

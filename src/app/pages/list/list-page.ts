@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthStore } from '../../core/auth.store';
 import { GiftService } from '../../core/gift.service';
-import { Gift, GiftList, GiftState } from '../../core/models';
+import { Gift, GiftList, GiftState, GiftStatus } from '../../core/models';
 
 @Component({
   standalone: true,
@@ -19,6 +19,7 @@ export class ListPage {
   protected readonly states = signal<GiftState[]>([]);
   protected readonly pendingActions = signal<string[]>([]);
   protected readonly activeListId = signal('main');
+  protected readonly statusFilter = signal<GiftStatus | 'all'>('all');
   protected readonly error = signal('');
   protected readonly success = signal('');
   private readonly destroyRef = inject(DestroyRef);
@@ -73,6 +74,16 @@ export class ListPage {
   protected canSeeState(): boolean {
     const list = this.activeList();
     return !this.isRecipient() || list?.hideGiftStatus !== true;
+  }
+
+  protected filteredGifts(): Gift[] {
+    const filter = this.statusFilter();
+    if (filter === 'all') return this.gifts();
+    return this.gifts().filter((gift) => this.stateFor(gift.id)?.status === filter);
+  }
+
+  protected setStatusFilter(filter: GiftStatus | 'all'): void {
+    this.statusFilter.set(filter);
   }
 
   protected isReservedByMe(giftId: string): boolean {

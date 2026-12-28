@@ -83,8 +83,25 @@
     }
   </section>
 
+  @if (canSeeState()) {
+    <nav class="status-filter" aria-label="Filtruj prezenty po statusie">
+      <button type="button" [class.active]="statusFilter() === 'all'" [attr.aria-pressed]="statusFilter() === 'all'" (click)="setStatusFilter('all')">
+        Wszystkie
+      </button>
+      <button type="button" [class.active]="statusFilter() === 'free'" [attr.aria-pressed]="statusFilter() === 'free'" (click)="setStatusFilter('free')">
+        Wolne
+      </button>
+      <button type="button" [class.active]="statusFilter() === 'reserved'" [attr.aria-pressed]="statusFilter() === 'reserved'" (click)="setStatusFilter('reserved')">
+        Zarezerwowane
+      </button>
+      <button type="button" [class.active]="statusFilter() === 'purchased'" [attr.aria-pressed]="statusFilter() === 'purchased'" (click)="setStatusFilter('purchased')">
+        Kupione
+      </button>
+    </nav>
+  }
+
   <section class="gift-grid">
-    @for (gift of gifts(); track gift.id) {
+    @for (gift of filteredGifts(); track gift.id) {
       @let state = stateFor(gift.id);
       <article class="gift-card" [class.purchased]="state?.status === 'purchased'">
         <div class="card-head">
@@ -146,7 +163,11 @@
         }
       </article>
     } @empty {
-      <div class="state-card">Ta lista nie ma jeszcze prezentów.</div>
+      @if (gifts().length === 0) {
+        <div class="state-card">Ta lista nie ma jeszcze prezentów.</div>
+      } @else {
+        <div class="state-card">Brak prezentów o tym statusie.</div>
+      }
     }
   </section>
 }
