@@ -121,29 +121,35 @@ export class GiftService {
   }
 
   async releaseReservation(listId: string, giftId: string): Promise<void> {
-    await runTransaction(this.db, async (transaction) => {
-      const stateRef = doc(this.db, 'lists', listId, 'giftStates', giftId);
-      const snap = await transaction.get(stateRef);
-      if (!snap.exists()) throw new Error('Nie znaleziono stanu prezentu.');
-      transaction.update(stateRef, {
-        status: 'free',
-        reservedByUid: null,
-        reservedByName: null,
-        reservedAt: null,
-        purchasedAt: null,
-        updatedAt: serverTimestamp(),
-      });
+    await updateDoc(doc(this.db, 'lists', listId, 'giftStates', giftId), {
+      status: 'free',
+      reservedByUid: null,
+      reservedByName: null,
+      reservedAt: null,
+      purchasedAt: null,
+      updatedAt: serverTimestamp(),
     });
   }
 
   async markPurchased(listId: string, giftId: string): Promise<void> {
+    await updateDoc(doc(this.db, 'lists', listId, 'giftStates', giftId), {
+      status: 'purchased',
+      purchasedAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  }
+
+  async markReserved(listId: string, giftId: string): Promise<void> {
     await runTransaction(this.db, async (transaction) => {
       const stateRef = doc(this.db, 'lists', listId, 'giftStates', giftId);
       const snap = await transaction.get(stateRef);
       if (!snap.exists()) throw new Error('Nie znaleziono stanu prezentu.');
+      if (snap.data()['status'] !== 'purchased') {
+        throw new Error('Ten prezent nie jest oznaczony jako kupiony.');
+      }
       transaction.update(stateRef, {
-        status: 'purchased',
-        purchasedAt: serverTimestamp(),
+        status: 'reserved',
+        purchasedAt: null,
         updatedAt: serverTimestamp(),
       });
     });

@@ -83,6 +83,11 @@ service cloud.firestore {
                     || request.resource.data.status == 'purchased'
                   )
                 )
+                || (
+                  resource.data.status == 'purchased'
+                  && resource.data.reservedByUid == request.auth.uid
+                  && request.resource.data.status == 'reserved'
+                )
               )
             )
           );

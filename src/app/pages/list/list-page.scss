@@ -27,4 +27,19 @@
 .actions { display: flex; gap: 8px; }
 .actions button { flex: 1; }
 .gift-card .actions { margin-top: 14px; }
-.error { max-width: 940px; margin: 12px auto; }
+.gift-editor { max-width: 940px; margin: 18px auto 0; padding: 0 20px; }
+.gift-editor form { display: grid; grid-template-columns: minmax(180px, 1fr) auto auto; align-items: end; gap: 8px; }
+.gift-editor label { min-width: 0; }
+.gift-editor label span { display: block; }
+.gift-editor input { margin-top: 4px; }
+.gift-editor form button { min-width: 96px; }
+.gift-editor form button[type="button"] { margin-bottom: 0; }
+@media (max-width: 520px) {
+  .gift-editor form { grid-template-columns: 1fr; }
+  .gift-editor form button { width: 100%; }
+}
+.gift-card-actions { display: flex; gap: 8px; margin-top: 14px; }
+.gift-card-actions button { flex: 1; }
+button:disabled { cursor: wait; opacity: .68; }
+.error,
+.success { max-width: 940px; margin: 12px auto; width: calc(100% - 40px); }

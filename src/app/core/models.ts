@@ -31,7 +31,7 @@ export interface GiftState {
   reservedByName: string | null;
   reservedAt: Timestamp | null;
   purchasedAt: Timestamp | null;
-  updatedAt: Timestamp;
+  updatedAt?: Timestamp;
 }
 
 export interface AllowedUser {

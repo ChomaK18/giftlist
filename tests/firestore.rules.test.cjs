@@ -157,4 +157,16 @@ describe('Firestore security rules', function () {
       status: 'free', reservedByUid: null, reservedByName: null,
     }));
   });
+
+  it('allows the reservation owner to undo a purchase', async () => {
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await updateDoc(doc(context.firestore(), 'lists', 'main', 'giftStates', 'gift1'), {
+        status: 'purchased', reservedByUid: 'user', reservedByName: 'User',
+      });
+    });
+    const db = testEnv.authenticatedContext('user', { email: 'user@example.com' }).firestore();
+    await assertSucceeds(updateDoc(doc(db, 'lists', 'main', 'giftStates', 'gift1'), {
+      status: 'reserved', reservedByUid: 'user', reservedByName: 'User',
+    }));
+  });
 });

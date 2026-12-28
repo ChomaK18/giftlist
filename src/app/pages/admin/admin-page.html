@@ -28,44 +28,17 @@
       </label>
     }
 
-    <form (ngSubmit)="createList()">
-      <h3>Nowa lista</h3>
-      <label>Nazwa<input [(ngModel)]="listName" name="listName" required /></label>
-      <label>Opis<textarea [(ngModel)]="listDescription" name="listDescription"></textarea></label>
-      <button class="primary" type="submit">Dodaj listę</button>
-    </form>
+    @if (auth.admin()) {
+      <form (ngSubmit)="createList()">
+        <h3>Nowa lista</h3>
+        <label>Nazwa<input [(ngModel)]="listName" name="listName" required /></label>
+        <label>Opis<textarea [(ngModel)]="listDescription" name="listDescription"></textarea></label>
+        <button class="primary" type="submit">Dodaj listę</button>
+      </form>
+    }
   </section>
 
   @if (activeListId()) {
-    <section class="panel">
-      <h2>Prezent</h2>
-      <form (ngSubmit)="saveGift()">
-        <label>Nazwa<input [(ngModel)]="giftName" name="giftName" required /></label>
-        <label>Opis<textarea [(ngModel)]="giftDescription" name="giftDescription"></textarea></label>
-        <button class="primary" type="submit">{{ editingGiftId ? 'Zapisz zmiany' : 'Dodaj prezent' }}</button>
-        @if (editingGiftId) {
-          <button type="button" (click)="editingGiftId = ''; giftName = ''; giftDescription = ''">Anuluj</button>
-        }
-      </form>
-
-      <div class="gift-admin-list">
-        @for (gift of gifts(); track gift.id) {
-          <article>
-            <div>
-              <strong>{{ gift.name }}</strong>
-              @if (gift.description) { <p>{{ gift.description }}</p> }
-            </div>
-            <div class="actions">
-              @if (isAdmin()) {
-                <button type="button" (click)="editGift(gift)">Edytuj</button>
-                <button type="button" class="danger" (click)="deleteGift(gift.id)">Usuń</button>
-              }
-            </div>
-          </article>
-        }
-      </div>
-    </section>
-
     <section class="panel">
       <h2>Obdarowywany</h2>
       <label>UID użytkownika<input [(ngModel)]="obdarowanyUid" name="obdarowanyUid" /></label>
