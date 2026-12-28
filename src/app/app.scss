@@ -16,3 +16,36 @@
   box-shadow: 0 8px 24px var(--shadow);
   font-size: 21px;
 }
+
+.update-banner {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: min(440px, calc(100% - 32px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 10px 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 10px 30px var(--shadow);
+}
+
+.update-banner button {
+  flex: none;
+  min-height: 38px;
+  border-color: var(--green);
+  background: var(--green);
+  color: #ffffff;
+}
+
+@media (max-width: 520px) {
+  .update-banner {
+    bottom: 74px;
+  }
+}

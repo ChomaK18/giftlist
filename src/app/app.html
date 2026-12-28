@@ -7,4 +7,10 @@
 >
   {{ darkMode() ? '☀' : '☾' }}
 </button>
+@if (updateAvailable()) {
+  <div class="update-banner" role="status">
+    <span>Dostępna jest nowsza wersja aplikacji.</span>
+    <button type="button" (click)="reloadForUpdate()">Odśwież</button>
+  </div>
+}
 <router-outlet />
