@@ -169,4 +169,12 @@ describe('Firestore security rules', function () {
       status: 'reserved', reservedByUid: 'user', reservedByName: 'User',
     }));
   });
+
+  it('allows only an admin to delete a list', async () => {
+    const participant = testEnv.authenticatedContext('user', { email: 'user@example.com' }).firestore();
+    await assertFails(deleteDoc(doc(participant, 'lists', 'main')));
+
+    const admin = testEnv.authenticatedContext('admin', { email: 'admin@example.com' }).firestore();
+    await assertSucceeds(deleteDoc(doc(admin, 'lists', 'main')));
+  });
 });

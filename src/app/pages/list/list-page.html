@@ -68,8 +68,17 @@
           <span>Nazwa</span>
           <input [(ngModel)]="giftName" name="giftName" required placeholder="Nazwa prezentu" />
         </label>
+        <button type="button" (click)="toggleGiftDescription()">
+          {{ giftDescriptionOpen ? 'Ukryj opis' : 'Dodaj opis' }}
+        </button>
         <button class="primary" type="submit">{{ editingGiftId ? 'Zapisz' : 'Dodaj' }}</button>
         <button type="button" (click)="cancelGiftEdit()">Anuluj</button>
+        @if (giftDescriptionOpen) {
+          <label class="gift-description-field">
+            <span>Opis</span>
+            <textarea [(ngModel)]="giftDescription" name="giftDescription" placeholder="Opcjonalny opis prezentu"></textarea>
+          </label>
+        }
       </form>
     }
   </section>

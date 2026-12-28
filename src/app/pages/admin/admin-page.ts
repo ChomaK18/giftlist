@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthStore } from '../../core/auth.store';
@@ -21,6 +21,7 @@ export class AdminPage {
   protected readonly allowedUsers = signal<{ id: string; email: string; displayName: string | null; active: boolean }[]>([]);
   protected readonly error = signal('');
   protected readonly success = signal('');
+  protected readonly allowedUsersLoaded = signal(false);
 
   protected listName = '';
   protected listDescription = '';
@@ -31,8 +32,16 @@ export class AdminPage {
   protected allowedName = '';
   protected obdarowanyUid = '';
   protected hideStatus = false;
+  protected listEditorOpen = false;
+  protected listDescriptionOpen = false;
 
   constructor() {
+    effect(() => {
+      if (this.auth.admin() && !this.allowedUsersLoaded()) {
+        void this.loadAllowedUsers();
+      }
+    });
+
     const unsub = this.api.watchLists((lists) => {
       this.lists.set(lists);
       if (!this.activeListId() && lists.length) {
@@ -59,11 +68,63 @@ export class AdminPage {
         name: this.listName,
         description: this.listDescription,
         uid: this.auth.user()!.uid,
+        sortOrder: this.lists().length,
       });
       this.listName = '';
       this.listDescription = '';
+      this.listDescriptionOpen = false;
+      this.listEditorOpen = false;
       this.activeListId.set(id);
       this.success.set('Lista została utworzona.');
+    } catch (error) {
+      this.error.set(this.errorMessage(error));
+    }
+  }
+
+  protected async deleteList(listId?: string): Promise<void> {
+    const list = listId ? this.lists().find((item) => item.id === listId) : this.activeList();
+    if (!list) return;
+    if (!window.confirm(`Czy na pewno chcesz usunąć listę „${list.name}” wraz z wszystkimi prezentami?`)) return;
+
+    this.clearMessages();
+    try {
+      await this.api.deleteList(list.id);
+      this.activeListId.set('');
+      this.gifts.set([]);
+      this.success.set('Lista została usunięta.');
+    } catch (error) {
+      this.error.set(this.errorMessage(error));
+    }
+  }
+
+  protected openListEditor(): void {
+    this.listName = '';
+    this.listDescription = '';
+    this.listDescriptionOpen = false;
+    this.listEditorOpen = true;
+  }
+
+  protected cancelListEditor(): void {
+    this.listName = '';
+    this.listDescription = '';
+    this.listDescriptionOpen = false;
+    this.listEditorOpen = false;
+  }
+
+  protected toggleListDescription(): void {
+    this.listDescriptionOpen = !this.listDescriptionOpen;
+    if (!this.listDescriptionOpen) this.listDescription = '';
+  }
+
+  protected async moveList(index: number, direction: -1 | 1): Promise<void> {
+    const target = index + direction;
+    if (target < 0 || target >= this.lists().length) return;
+    const reordered = [...this.lists()];
+    [reordered[index], reordered[target]] = [reordered[target], reordered[index]];
+    this.lists.set(reordered);
+    this.clearMessages();
+    try {
+      await this.api.reorderLists(reordered);
     } catch (error) {
       this.error.set(this.errorMessage(error));
     }
@@ -129,6 +190,7 @@ export class AdminPage {
   protected async loadAllowedUsers(): Promise<void> {
     try {
       this.allowedUsers.set(await this.api.allowedUsers());
+      this.allowedUsersLoaded.set(true);
     } catch (error) {
       this.error.set(this.errorMessage(error));
     }

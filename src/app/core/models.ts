@@ -4,6 +4,7 @@ export interface GiftList {
   id: string;
   name: string;
   description: string;
+  sortOrder?: number;
   adminIds: string[];
   participantIds: string[];
   obdarowanyUserId: string | null;

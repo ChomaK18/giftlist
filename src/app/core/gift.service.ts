@@ -22,9 +22,24 @@ import { Gift, GiftList, GiftState } from './models';
 export class GiftService {
   private readonly db = inject(FIREBASE_DB) as ReturnType<typeof import('firebase/firestore').getFirestore>;
 
-  watchLists(callback: (lists: GiftList[]) => void): Unsubscribe {
-    return onSnapshot(query(collection(this.db, 'lists'), orderBy('updatedAt', 'desc')), (snap) =>
-      callback(snap.docs.map((item) => ({ id: item.id, ...item.data() } as GiftList))),
+  watchLists(
+    callback: (lists: GiftList[]) => void,
+    onError?: (error: Error) => void,
+  ): Unsubscribe {
+    return onSnapshot(
+      query(collection(this.db, 'lists')),
+      (snap) =>
+        callback(
+          snap.docs
+            .map((item) => ({ id: item.id, ...item.data() } as GiftList))
+            .sort((a, b) => {
+              if (a.sortOrder !== undefined && b.sortOrder !== undefined) return a.sortOrder - b.sortOrder;
+              if (a.sortOrder !== undefined) return -1;
+              if (b.sortOrder !== undefined) return 1;
+              return b.updatedAt?.toMillis() - a.updatedAt?.toMillis();
+            }),
+        ),
+      (error) => onError?.(error),
     );
   }
 
@@ -44,6 +59,7 @@ export class GiftService {
     name: string;
     description: string;
     uid: string;
+    sortOrder: number;
   }): Promise<string> {
     const id = `list_${crypto.randomUUID()}`;
     await setDoc(doc(this.db, 'lists', id), {
@@ -53,6 +69,7 @@ export class GiftService {
       participantIds: [input.uid],
       obdarowanyUserId: null,
       hideGiftStatus: false,
+      sortOrder: input.sortOrder,
       createdBy: input.uid,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
@@ -65,6 +82,34 @@ export class GiftService {
       ...data,
       updatedAt: serverTimestamp(),
     });
+  }
+
+  async deleteList(listId: string): Promise<void> {
+    const [giftsSnap, statesSnap] = await Promise.all([
+      getDocs(collection(this.db, 'lists', listId, 'gifts')),
+      getDocs(collection(this.db, 'lists', listId, 'giftStates')),
+    ]);
+    const batch = writeBatch(this.db);
+
+    for (const gift of giftsSnap.docs) {
+      batch.delete(gift.ref);
+    }
+    for (const state of statesSnap.docs) {
+      batch.delete(state.ref);
+    }
+    batch.delete(doc(this.db, 'lists', listId));
+    await batch.commit();
+  }
+
+  async reorderLists(lists: GiftList[]): Promise<void> {
+    const batch = writeBatch(this.db);
+    lists.forEach((list, index) => {
+      batch.update(doc(this.db, 'lists', list.id), {
+        sortOrder: index,
+        updatedAt: serverTimestamp(),
+      });
+    });
+    await batch.commit();
   }
 
   async addGift(listId: string, uid: string, name: string, description: string): Promise<void> {

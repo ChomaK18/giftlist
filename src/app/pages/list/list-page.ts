@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthStore } from '../../core/auth.store';
@@ -26,16 +26,30 @@ export class ListPage {
   protected giftDescription = '';
   protected editingGiftId = '';
   protected giftEditorOpen = false;
+  protected giftDescriptionOpen = false;
+  private unsubLists: (() => void) | null = null;
+  private unsubGifts: (() => void) | null = null;
+  private unsubStates: (() => void) | null = null;
+  private watchedListId = '';
 
   constructor() {
-    const unsubLists = this.giftsApi.watchLists((lists) => {
-      this.lists.set(lists);
-      if (lists.length && !lists.some((list) => list.id === this.activeListId())) {
-        this.activeListId.set(lists[0].id);
+    effect(() => {
+      if (this.auth.allowed() && !this.unsubLists) {
+        this.unsubLists = this.giftsApi.watchLists((lists) => {
+          this.lists.set(lists);
+          const activeStillExists = lists.some((list) => list.id === this.activeListId());
+          if (lists.length && !activeStillExists) {
+            this.activeListId.set(lists[0].id);
+          }
+          this.watchActiveList();
+        }, () => {
+          this.stopListWatch();
+        });
+      } else if (!this.auth.allowed() && this.unsubLists) {
+        this.stopListWatch();
       }
-      this.watchActiveList();
     });
-    this.destroyRef.onDestroy(unsubLists);
+    this.destroyRef.onDestroy(() => this.stopAllWatchers());
   }
 
   protected activeList(): GiftList | null {
@@ -192,7 +206,7 @@ export class ListPage {
           this.activeListId(),
           this.editingGiftId,
           this.giftName.trim(),
-          '',
+          this.giftDescription.trim(),
         );
         this.success.set('Prezent został zapisany.');
       } else {
@@ -200,7 +214,7 @@ export class ListPage {
           this.activeListId(),
           this.auth.user()!.uid,
           this.giftName.trim(),
-          '',
+          this.giftDescription.trim(),
         );
         this.success.set('Prezent został dodany.');
       }
@@ -208,6 +222,7 @@ export class ListPage {
       this.giftDescription = '';
       this.editingGiftId = '';
       this.giftEditorOpen = false;
+      this.giftDescriptionOpen = false;
     } catch (error) {
       this.error.set(error instanceof Error ? error.message : 'Nie udało się zapisać prezentu.');
     }
@@ -217,6 +232,8 @@ export class ListPage {
     this.giftEditorOpen = true;
     this.editingGiftId = gift.id;
     this.giftName = gift.name;
+    this.giftDescription = gift.description;
+    this.giftDescriptionOpen = !!gift.description;
   }
 
   protected async deleteGift(giftId: string): Promise<void> {
@@ -236,6 +253,7 @@ export class ListPage {
     this.giftName = '';
     this.giftDescription = '';
     this.giftEditorOpen = false;
+    this.giftDescriptionOpen = false;
   }
 
   protected openGiftEditor(): void {
@@ -243,16 +261,43 @@ export class ListPage {
     this.giftName = '';
     this.giftDescription = '';
     this.giftEditorOpen = true;
+    this.giftDescriptionOpen = false;
+  }
+
+  protected toggleGiftDescription(): void {
+    this.giftDescriptionOpen = !this.giftDescriptionOpen;
+    if (!this.giftDescriptionOpen) this.giftDescription = '';
   }
 
   private watchActiveList(): void {
     const listId = this.activeListId();
-    this.destroyRef.onDestroy(this.giftsApi.watchGifts(listId, (gifts) => this.gifts.set(gifts)));
-    this.destroyRef.onDestroy(this.giftsApi.watchStates(listId, (states) => this.states.set(states)));
+    if (!listId || listId === this.watchedListId) return;
+
+    this.unsubGifts?.();
+    this.unsubStates?.();
+    this.watchedListId = listId;
+    this.gifts.set([]);
+    this.states.set([]);
+    this.unsubGifts = this.giftsApi.watchGifts(listId, (gifts) => this.gifts.set(gifts));
+    this.unsubStates = this.giftsApi.watchStates(listId, (states) => this.states.set(states));
   }
 
   protected selectList(listId: string): void {
     this.activeListId.set(listId);
     this.watchActiveList();
+  }
+
+  private stopListWatch(): void {
+    this.unsubLists?.();
+    this.unsubLists = null;
+  }
+
+  private stopAllWatchers(): void {
+    this.stopListWatch();
+    this.unsubGifts?.();
+    this.unsubStates?.();
+    this.unsubGifts = null;
+    this.unsubStates = null;
+    this.watchedListId = '';
   }
 }
