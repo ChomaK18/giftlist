@@ -1,0 +1,100 @@
+<header class="topbar">
+  <div>
+    <p class="eyebrow">Lista prezentów</p>
+    <h1>{{ activeList()?.name ?? 'Wspólna lista' }}</h1>
+  </div>
+  @if (auth.user()) {
+    <button class="avatar" type="button" (click)="signOut()" title="Wyloguj">
+      {{ auth.user()?.displayName?.charAt(0) ?? auth.user()?.email?.charAt(0) ?? '?' }}
+    </button>
+  }
+</header>
+
+@if (auth.loading()) {
+  <div class="state-card">Ładowanie…</div>
+} @else if (auth.error()) {
+  <section class="welcome">
+    <div class="gift-icon">⚠️</div>
+    <h2>Błąd autoryzacji</h2>
+    <p>{{ auth.error() }}</p>
+    <button type="button" (click)="signOut()">Wyloguj się</button>
+  </section>
+} @else if (!auth.user()) {
+  <section class="welcome">
+    <div class="gift-icon">🎁</div>
+    <h2>Witaj</h2>
+    <p>Zaloguj się kontem Google, aby zobaczyć wspólną listę.</p>
+    <button class="primary" type="button" (click)="signIn()">Zaloguj się przez Google</button>
+  </section>
+} @else if (!auth.allowed()) {
+  <section class="welcome">
+    <div class="gift-icon">🔒</div>
+    <h2>Brak dostępu</h2>
+    <p>Administrator musi najpierw dodać ten adres e-mail do listy osób uprawnionych.</p>
+    <button type="button" (click)="signOut()">Wyloguj się</button>
+  </section>
+} @else {
+  @if (lists().length > 1) {
+    <nav class="list-picker" aria-label="Listy">
+      @for (list of lists(); track list.id) {
+        <button type="button" [class.active]="list.id === activeListId()" (click)="selectList(list.id)">
+          {{ list.name }}
+        </button>
+      }
+    </nav>
+  }
+
+  @if (isAdmin()) {
+    <a class="admin-link" routerLink="/admin">Panel administratora</a>
+  }
+
+  @if (isRecipient()) {
+    <p class="privacy-note">Rezerwacje i zakupione prezenty są dla Ciebie ukryte.</p>
+  }
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  <section class="gift-grid">
+    @for (gift of gifts(); track gift.id) {
+      @let state = stateFor(gift.id);
+      <article class="gift-card" [class.purchased]="state?.status === 'purchased'">
+        <div class="card-head">
+          <h2>{{ gift.name }}</h2>
+          @if (canSeeState() && state) {
+            <span class="badge" [class.reserved]="state.status === 'reserved'" [class.purchased]="state.status === 'purchased'">
+              @if (state.status === 'free') { Wolny }
+              @if (state.status === 'reserved') { Zarezerwowany }
+              @if (state.status === 'purchased') { Kupiony }
+            </span>
+          }
+        </div>
+        @if (gift.description) {
+          <p class="description">{{ gift.description }}</p>
+        }
+        @if (canSeeState() && state?.status === 'reserved') {
+          <p class="by">Rezerwacja: {{ state.reservedByName }}</p>
+        }
+        @if (!isRecipient() && state) {
+          @if (state.status === 'free') {
+            <button class="primary" type="button" (click)="reserve(gift.id)">Zarezerwuj</button>
+          } @else if (state.status === 'reserved') {
+            @if (isReservedByMe(gift.id) || isAdmin()) {
+              <div class="actions">
+                @if (isReservedByMe(gift.id)) {
+                  <button type="button" (click)="purchased(gift.id)">Kupione</button>
+                }
+                <button type="button" class="danger" (click)="release(gift.id)">
+                  {{ isAdmin() ? 'Usuń rezerwację' : 'Anuluj' }}
+                </button>
+              </div>
+            }
+          }
+        }
+      </article>
+    } @empty {
+      <div class="state-card">Ta lista nie ma jeszcze prezentów.</div>
+    }
+  </section>
+}

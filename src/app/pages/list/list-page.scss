@@ -1,0 +1,30 @@
+:host { display: block; min-height: 100vh; padding-bottom: 40px; background: var(--page-bg); }
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: 22px max(20px, calc((100vw - 980px) / 2)); background: linear-gradient(135deg, var(--surface) 10%, var(--surface-alt)); border-bottom: 1px solid var(--border); }
+.topbar h1 { margin: 2px 0 0; font-size: clamp(24px, 6vw, 38px); }
+.eyebrow { margin: 0; color: var(--green); text-transform: uppercase; letter-spacing: .12em; font-size: 12px; font-weight: 800; }
+.avatar { width: 46px; height: 46px; min-height: 46px; border-radius: 50%; border: 0; background: var(--green); color: #ffffff; font-weight: 800; }
+.welcome, .state-card { max-width: 440px; margin: 40px auto; text-align: center; padding: 28px 20px; }
+.welcome { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; box-shadow: 0 12px 40px var(--shadow); }
+.gift-icon { font-size: 54px; }
+.welcome p { color: var(--text-muted); line-height: 1.55; }
+.welcome button { width: 100%; margin-top: 8px; }
+.list-picker { display: flex; gap: 8px; max-width: 980px; margin: 18px auto 0; padding: 0 20px; overflow-x: auto; }
+.list-picker button.active { background: var(--green); color: #ffffff; border-color: var(--green); }
+.admin-link { display: block; max-width: 940px; margin: 14px auto 0; color: var(--green); text-align: right; padding: 0 20px; }
+.privacy-note { max-width: 940px; margin: 12px auto; padding: 12px 20px; color: var(--text-muted); }
+.gift-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 14px; max-width: 980px; margin: 12px auto 0; padding: 0 20px; }
+.gift-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px; box-shadow: 0 8px 28px var(--shadow); }
+.gift-card.purchased { opacity: .72; }
+.card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.card-head h2 { font-size: 19px; margin: 0; }
+.description, .by { color: var(--text-muted); line-height: 1.45; }
+.description { margin: 10px 0 0; }
+.by { margin: 10px 0 0; }
+.badge { flex: none; padding: 5px 8px; border-radius: 999px; background: var(--green-soft); color: var(--green); font-size: 12px; font-weight: 800; }
+.badge.reserved { background: var(--warning-soft); color: var(--warning); }
+.badge.purchased { background: var(--surface-alt); color: var(--text-muted); }
+.gift-card > button { width: 100%; margin-top: 14px; }
+.actions { display: flex; gap: 8px; }
+.actions button { flex: 1; }
+.gift-card .actions { margin-top: 14px; }
+.error { max-width: 940px; margin: 12px auto; }

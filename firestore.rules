@@ -1,0 +1,94 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function allowedUser() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/allowedUsers/$(request.auth.token.email.lower()))
+        && get(/databases/$(database)/documents/allowedUsers/$(request.auth.token.email.lower())).data.active == true;
+    }
+
+    function globalAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function listData(listId) {
+      return get(/databases/$(database)/documents/lists/$(listId)).data;
+    }
+
+    function listAdmin(listId) {
+      return allowedUser() && (
+        globalAdmin()
+        || request.auth.uid in listData(listId).adminIds
+      );
+    }
+
+    function listParticipant(listId) {
+      return allowedUser();
+    }
+
+    function isRecipient(listId) {
+      return listData(listId).obdarowanyUserId == request.auth.uid
+        && listData(listId).hideGiftStatus == true;
+    }
+
+    match /allowedUsers/{emailId} {
+      allow read: if allowedUser() && (
+        emailId == request.auth.token.email.lower() || globalAdmin()
+      );
+      allow create, update, delete: if globalAdmin();
+    }
+
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if globalAdmin();
+    }
+
+    match /lists/{listId} {
+      allow read: if listParticipant(listId);
+      allow create: if globalAdmin();
+      allow update, delete: if listAdmin(listId);
+
+      match /gifts/{giftId} {
+        allow read: if listParticipant(listId);
+        allow create: if listParticipant(listId);
+        allow update, delete: if listAdmin(listId);
+      }
+
+      match /giftStates/{giftId} {
+        allow read: if listParticipant(listId) && !isRecipient(listId);
+
+        allow create: if listParticipant(listId);
+
+        allow update: if listParticipant(listId)
+          && (
+            listAdmin(listId)
+            || (
+              !isRecipient(listId)
+              && (
+                (
+                  resource.data.status == 'free'
+                  && request.resource.data.status == 'reserved'
+                  && request.resource.data.reservedByUid == request.auth.uid
+                )
+                || (
+                  resource.data.status == 'reserved'
+                  && resource.data.reservedByUid == request.auth.uid
+                  && (
+                    request.resource.data.status == 'free'
+                    || request.resource.data.status == 'purchased'
+                  )
+                )
+              )
+            )
+          );
+
+        allow delete: if listAdmin(listId);
+      }
+    }
+  }
+}

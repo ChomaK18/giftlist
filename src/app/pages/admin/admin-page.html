@@ -1,0 +1,101 @@
+<header class="topbar">
+  <a routerLink="/" aria-label="Powrót">←</a>
+  <h1>Panel administratora</h1>
+</header>
+
+@if (auth.loading()) {
+  <p class="state">Ładowanie…</p>
+} @else if (auth.error()) {
+  <p class="error">{{ auth.error() }}</p>
+} @else if (!auth.user()) {
+  <p class="state">Najpierw zaloguj się na stronie głównej.</p>
+} @else if (!auth.allowed()) {
+  <p class="state">Nie masz dostępu do aplikacji.</p>
+} @else {
+  @if (error()) { <p class="error">{{ error() }}</p> }
+  @if (success()) { <p class="success">{{ success() }}</p> }
+
+  <section class="panel">
+    <h2>Listy</h2>
+    @if (lists().length > 1) {
+      <label>
+        Aktywna lista
+        <select [value]="activeListId()" (change)="selectList($any($event.target).value)">
+          @for (list of lists(); track list.id) {
+            <option [value]="list.id">{{ list.name }}</option>
+          }
+        </select>
+      </label>
+    }
+
+    <form (ngSubmit)="createList()">
+      <h3>Nowa lista</h3>
+      <label>Nazwa<input [(ngModel)]="listName" name="listName" required /></label>
+      <label>Opis<textarea [(ngModel)]="listDescription" name="listDescription"></textarea></label>
+      <button class="primary" type="submit">Dodaj listę</button>
+    </form>
+  </section>
+
+  @if (activeListId()) {
+    <section class="panel">
+      <h2>Prezent</h2>
+      <form (ngSubmit)="saveGift()">
+        <label>Nazwa<input [(ngModel)]="giftName" name="giftName" required /></label>
+        <label>Opis<textarea [(ngModel)]="giftDescription" name="giftDescription"></textarea></label>
+        <button class="primary" type="submit">{{ editingGiftId ? 'Zapisz zmiany' : 'Dodaj prezent' }}</button>
+        @if (editingGiftId) {
+          <button type="button" (click)="editingGiftId = ''; giftName = ''; giftDescription = ''">Anuluj</button>
+        }
+      </form>
+
+      <div class="gift-admin-list">
+        @for (gift of gifts(); track gift.id) {
+          <article>
+            <div>
+              <strong>{{ gift.name }}</strong>
+              @if (gift.description) { <p>{{ gift.description }}</p> }
+            </div>
+            <div class="actions">
+              @if (isAdmin()) {
+                <button type="button" (click)="editGift(gift)">Edytuj</button>
+                <button type="button" class="danger" (click)="deleteGift(gift.id)">Usuń</button>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Obdarowywany</h2>
+      <label>UID użytkownika<input [(ngModel)]="obdarowanyUid" name="obdarowanyUid" /></label>
+      <label class="check">
+        <input type="checkbox" [(ngModel)]="hideStatus" name="hideStatus" />
+        Ukryj przed obdarowywanym rezerwacje i zakupione
+      </label>
+      <button type="button" (click)="saveRecipientSettings()">Zapisz ustawienia</button>
+    </section>
+  }
+
+  @if (auth.admin()) {
+    <section class="panel">
+      <h2>Dostęp do aplikacji</h2>
+      <form (ngSubmit)="addAllowedUser()">
+        <label>E-mail<input type="email" [(ngModel)]="allowedEmail" name="allowedEmail" required /></label>
+        <label>Imię i nazwisko<input [(ngModel)]="allowedName" name="allowedName" /></label>
+        <button class="primary" type="submit">Dodaj osobę</button>
+      </form>
+      <button type="button" (click)="loadAllowedUsers()">Pokaż osoby</button>
+      <div class="allowed-list">
+        @for (user of allowedUsers(); track user.id) {
+          @if (user.active) {
+            <article>
+              <span>{{ user.displayName ?? '' }} {{ user.email }}</span>
+              <button type="button" class="danger" (click)="removeAllowedUser(user.email)">Wyłącz</button>
+            </article>
+          }
+        }
+      </div>
+    </section>
+  }
+}

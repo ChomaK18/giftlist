@@ -1,0 +1,10 @@
+<button
+  class="theme-toggle"
+  type="button"
+  (click)="toggleTheme()"
+  [attr.aria-label]="darkMode() ? 'Włącz tryb jasny' : 'Włącz tryb ciemny'"
+  [attr.title]="darkMode() ? 'Tryb jasny' : 'Tryb ciemny'"
+>
+  {{ darkMode() ? '☀' : '☾' }}
+</button>
+<router-outlet />
