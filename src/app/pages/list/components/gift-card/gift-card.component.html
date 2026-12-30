@@ -1,0 +1,65 @@
+<article class="gift-card"
+  [class.free]="state?.status === 'free'"
+  [class.reserved]="state?.status === 'reserved'"
+  [class.purchased]="state?.status === 'purchased'">
+  <div class="card-head">
+    <h2>{{ gift.name }}</h2>
+    @if (canSeeState && state) {
+      <span class="badge" [class.reserved]="state.status === 'reserved'" [class.purchased]="state.status === 'purchased'">
+        @if (state.status === 'free') { Wolny }
+        @if (state.status === 'reserved') { Zarezerwowany }
+        @if (state.status === 'purchased') { Kupiony }
+      </span>
+    }
+  </div>
+  @if (gift.description) {
+    <p class="description">{{ gift.description }}</p>
+  }
+  @if (canSeeState && (state?.status === 'reserved' || state?.status === 'purchased')) {
+    <p class="by">
+      {{ state.status === 'purchased' ? 'Kupione przez:' : 'Rezerwacja:' }}
+      {{ state.reservedByName ?? 'Uczestnik' }}
+    </p>
+  }
+  @if (isAdmin) {
+    <div class="gift-card-actions">
+      <button type="button" (click)="edit.emit(gift)">Edytuj</button>
+      <button type="button" class="danger" (click)="delete.emit(gift.id)">Usuń</button>
+    </div>
+  }
+  @if (!isRecipient && state) {
+    @if (state.status === 'free') {
+      <button class="primary" type="button" [disabled]="isPending" (click)="reserve.emit(gift.id)">
+        {{ isPending ? 'Rezerwowanie…' : 'Zarezerwuj' }}
+      </button>
+    } @else if (state.status === 'reserved') {
+      @if (isReservedByMe || isAdmin) {
+        <div class="actions">
+          @if (isReservedByMe) {
+            <button type="button" [disabled]="isPending" (click)="purchased.emit(gift.id)">
+              {{ isPending ? 'Zapisywanie…' : 'Kupione' }}
+            </button>
+          }
+          <button type="button" class="danger" [disabled]="isPending" (click)="release.emit(gift.id)">
+            {{ isAdmin ? 'Usuń rezerwację' : 'Anuluj' }}
+          </button>
+        </div>
+      }
+    } @else if (state.status === 'purchased') {
+      @if (isReservedByMe || isAdmin) {
+        <div class="actions">
+          @if (isReservedByMe) {
+            <button type="button" [disabled]="isPending" (click)="undoPurchased.emit(gift.id)">
+              {{ isPending ? 'Zapisywanie…' : 'Anuluj zakup' }}
+            </button>
+          }
+          @if (isAdmin) {
+            <button type="button" class="danger" [disabled]="isPending" (click)="release.emit(gift.id)">
+              Usuń rezerwację
+            </button>
+          }
+        </div>
+      }
+    }
+  }
+</article>

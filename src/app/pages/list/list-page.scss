@@ -13,39 +13,9 @@
 .admin-link { display: block; max-width: 940px; margin: 14px auto 0; color: var(--green); text-align: right; padding: 0 20px; }
 .privacy-note { max-width: 940px; margin: 12px auto; padding: 12px 20px; color: var(--text-muted); }
 .gift-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 14px; max-width: 980px; margin: 12px auto 0; padding: 0 20px; }
-.gift-card { background: var(--surface); border: 2px solid var(--border); border-radius: 18px; padding: 18px; box-shadow: 0 8px 28px var(--shadow); }
-.gift-card.free { border-color: var(--green); }
-.gift-card.reserved { border-color: var(--warning); }
-.gift-card.purchased { border-color: var(--text-muted); }
-.card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.card-head h2 { font-size: 19px; margin: 0; }
-.description, .by { color: var(--text-muted); line-height: 1.45; }
-.description { margin: 10px 0 0; }
-.by { margin: 10px 0 0; }
-.badge { flex: none; padding: 5px 8px; border-radius: 999px; background: var(--green-soft); color: var(--green); font-size: 12px; font-weight: 800; }
-.badge.reserved { background: var(--warning-soft); color: var(--warning); }
-.badge.purchased { background: var(--surface-alt); color: var(--text-muted); }
-.gift-card > button { width: 100%; margin-top: 14px; }
-.actions { display: flex; gap: 8px; }
-.actions button { flex: 1; }
-.gift-card .actions { margin-top: 14px; }
-.gift-editor { max-width: 980px; margin: 18px auto 0; padding: 0 20px; }
-.gift-editor form { display: grid; grid-template-columns: minmax(180px, 1fr) auto auto auto; align-items: end; gap: 8px; }
-.gift-editor label { min-width: 0; }
-.gift-editor label span { display: block; }
-.gift-editor input { margin-top: 4px; }
-.gift-editor form button { min-width: 96px; }
-.gift-editor form button[type="button"] { margin-bottom: 0; }
-.gift-editor .gift-description-field { grid-column: 1 / -1; }
 .status-filter { display: flex; gap: 8px; max-width: 980px; margin: 16px auto 0; padding: 0 20px; overflow-x: auto; }
 .status-filter button { flex: none; }
 .status-filter button.active { border-color: var(--green); background: var(--green); color: #ffffff; }
-@media (max-width: 520px) {
-  .gift-editor form { grid-template-columns: 1fr; }
-  .gift-editor form button { width: 100%; }
-}
-.gift-card-actions { display: flex; gap: 8px; margin-top: 14px; }
-.gift-card-actions button { flex: 1; }
 button:disabled { cursor: wait; opacity: .68; }
 .error,
 .success { max-width: 940px; margin: 12px auto; width: calc(100% - 40px); }

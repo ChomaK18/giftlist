@@ -1,0 +1,18 @@
+.gift-card { background: var(--surface); border: 2px solid var(--border); border-radius: 18px; padding: 18px; box-shadow: 0 8px 28px var(--shadow); }
+.gift-card.free { border-color: var(--green); }
+.gift-card.reserved { border-color: var(--warning); }
+.gift-card.purchased { border-color: var(--text-muted); }
+.card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.card-head h2 { font-size: 19px; margin: 0; }
+.description, .by { color: var(--text-muted); line-height: 1.45; }
+.description { margin: 10px 0 0; }
+.by { margin: 10px 0 0; }
+.badge { flex: none; padding: 5px 8px; border-radius: 999px; background: var(--green-soft); color: var(--green); font-size: 12px; font-weight: 800; }
+.badge.reserved { background: var(--warning-soft); color: var(--warning); }
+.badge.purchased { background: var(--surface-alt); color: var(--text-muted); }
+.gift-card > button { width: 100%; margin-top: 14px; }
+.actions { display: flex; gap: 8px; }
+.actions button { flex: 1; }
+.gift-card .actions { margin-top: 14px; }
+.gift-card-actions { display: flex; gap: 8px; margin-top: 14px; }
+.gift-card-actions button { flex: 1; }

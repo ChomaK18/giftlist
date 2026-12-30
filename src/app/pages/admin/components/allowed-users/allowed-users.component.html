@@ -1,0 +1,18 @@
+<section class="panel">
+  <h2>Dostęp do aplikacji</h2>
+  <form (ngSubmit)="add.emit()">
+    <label>E-mail Google<input type="email" [ngModel]="email" (ngModelChange)="emailChange.emit($event)" name="allowedEmail" required placeholder="osoba@gmail.com" /></label>
+    <label>Imię i nazwisko <span class="optional">(opcjonalnie)</span><input [ngModel]="name" (ngModelChange)="nameChange.emit($event)" name="allowedName" placeholder="Jan Kowalski" /></label>
+    <button class="primary" type="submit">Dodaj osobę</button>
+  </form>
+  <div class="allowed-list">
+    @for (user of users; track user.email) {
+      @if (user.active) {
+        <article>
+          <span>{{ user.displayName ?? '' }} {{ user.email }}</span>
+          <button type="button" class="danger" (click)="remove.emit(user.email)">Wyłącz</button>
+        </article>
+      }
+    }
+  </div>
+</section>

@@ -1,0 +1,61 @@
+<section class="panel">
+  <h2>Listy</h2>
+  @if (isGlobalAdmin) {
+    @if (!editorOpen) {
+      <button class="primary" type="button" (click)="openEditor.emit()">Dodaj listę</button>
+    } @else {
+      <form class="list-editor" (ngSubmit)="create.emit()">
+        <label>
+          Nazwa
+          <input [ngModel]="listName" (ngModelChange)="listNameChange.emit($event)" name="listName" required placeholder="Nazwa listy" />
+        </label>
+        <button type="button" (click)="toggleDescription.emit()">
+          {{ descriptionOpen ? 'Ukryj opis' : 'Dodaj opis' }}
+        </button>
+        @if (descriptionOpen) {
+          <label class="list-description-field">
+            Opis
+            <textarea [ngModel]="listDescription" (ngModelChange)="listDescriptionChange.emit($event)" name="listDescription" placeholder="Opcjonalny opis listy"></textarea>
+          </label>
+        }
+        <button class="primary" type="submit">Dodaj</button>
+        <button type="button" (click)="cancelEditor.emit()">Anuluj</button>
+      </form>
+    }
+
+    <div class="list-admin-list">
+      @for (list of activeLists; track list.id; let i = $index) {
+        <article [class.active]="list.id === activeListId">
+          <button class="list-name" type="button" (click)="select.emit(list.id)">{{ list.name }}</button>
+          <div class="list-actions">
+            <button type="button" [disabled]="i === 0" (click)="move.emit({ index: i, direction: -1 })" aria-label="Przenieś w górę">↑</button>
+            <button type="button" [disabled]="i === activeLists.length - 1" (click)="move.emit({ index: i, direction: 1 })" aria-label="Przenieś w dół">↓</button>
+            <button type="button" (click)="archive.emit(list.id)">Archiwizuj</button>
+            <button type="button" class="danger" (click)="delete.emit(list.id)">Usuń</button>
+          </div>
+        </article>
+      }
+    </div>
+  } @else {
+    @for (list of activeLists; track list.id) {
+      <button type="button" [class.active]="list.id === activeListId" (click)="select.emit(list.id)">{{ list.name }}</button>
+    }
+  }
+</section>
+
+@if (isGlobalAdmin && archivedLists.length) {
+  <section class="panel">
+    <h2>Archiwum</h2>
+    <div class="list-admin-list">
+      @for (list of archivedLists; track list.id) {
+        <article>
+          <span class="list-name">{{ list.name }}</span>
+          <div class="list-actions">
+            <button type="button" (click)="restore.emit(list.id)">Przywróć</button>
+            <button type="button" class="danger" (click)="delete.emit(list.id)">Usuń na stałe</button>
+          </div>
+        </article>
+      }
+    </div>
+  </section>
+}

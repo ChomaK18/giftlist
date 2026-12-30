@@ -4,10 +4,12 @@ import { RouterLink } from '@angular/router';
 import { AuthStore } from '../../core/auth.store';
 import { GiftService } from '../../core/gift.service';
 import { Gift, GiftList } from '../../core/models';
+import { AllowedUsersComponent } from './components/allowed-users/allowed-users.component';
+import { ListManagerComponent } from './components/list-manager/list-manager.component';
 
 @Component({
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, AllowedUsersComponent, ListManagerComponent],
   templateUrl: './admin-page.html',
   styleUrl: './admin-page.scss',
 })

@@ -15,67 +15,24 @@
   @if (error()) { <p class="error">{{ error() }}</p> }
   @if (success()) { <p class="success">{{ success() }}</p> }
 
-  <section class="panel">
-    <h2>Listy</h2>
-    @if (auth.admin()) {
-      @if (!listEditorOpen) {
-        <button class="primary" type="button" (click)="openListEditor()">Dodaj listę</button>
-      } @else {
-        <form class="list-editor" (ngSubmit)="createList()">
-          <label>
-            Nazwa
-            <input [(ngModel)]="listName" name="listName" required placeholder="Nazwa listy" />
-          </label>
-          <button type="button" (click)="toggleListDescription()">
-            {{ listDescriptionOpen ? 'Ukryj opis' : 'Dodaj opis' }}
-          </button>
-          @if (listDescriptionOpen) {
-            <label class="list-description-field">
-              Opis
-              <textarea [(ngModel)]="listDescription" name="listDescription" placeholder="Opcjonalny opis listy"></textarea>
-            </label>
-          }
-          <button class="primary" type="submit">Dodaj</button>
-          <button type="button" (click)="cancelListEditor()">Anuluj</button>
-        </form>
-      }
-
-      <div class="list-admin-list">
-        @for (list of activeLists(); track list.id; let i = $index) {
-          <article [class.active]="list.id === activeListId()">
-            <button class="list-name" type="button" (click)="selectList(list.id)">{{ list.name }}</button>
-            <div class="list-actions">
-              <button type="button" [disabled]="i === 0" (click)="moveList(i, -1)" aria-label="Przenieś w górę">↑</button>
-              <button type="button" [disabled]="i === activeLists().length - 1" (click)="moveList(i, 1)" aria-label="Przenieś w dół">↓</button>
-              <button type="button" (click)="archiveList(list.id)">Archiwizuj</button>
-              <button type="button" class="danger" (click)="deleteList(list.id)">Usuń</button>
-            </div>
-          </article>
-        }
-      </div>
-    } @else {
-      @for (list of activeLists(); track list.id) {
-        <button type="button" [class.active]="list.id === activeListId()" (click)="selectList(list.id)">{{ list.name }}</button>
-      }
-    }
-  </section>
-
-  @if (auth.admin() && archivedLists().length) {
-    <section class="panel">
-      <h2>Archiwum</h2>
-      <div class="list-admin-list">
-        @for (list of archivedLists(); track list.id) {
-          <article>
-            <span class="list-name">{{ list.name }}</span>
-            <div class="list-actions">
-              <button type="button" (click)="restoreList(list.id)">Przywróć</button>
-              <button type="button" class="danger" (click)="deleteList(list.id)">Usuń na stałe</button>
-            </div>
-          </article>
-        }
-      </div>
-    </section>
-  }
+  <app-list-manager
+    [activeLists]="activeLists()"
+    [archivedLists]="archivedLists()"
+    [activeListId]="activeListId()"
+    [isGlobalAdmin]="auth.admin()"
+    [editorOpen]="listEditorOpen"
+    [(listName)]="listName"
+    [(listDescription)]="listDescription"
+    [descriptionOpen]="listDescriptionOpen"
+    (openEditor)="openListEditor()"
+    (cancelEditor)="cancelListEditor()"
+    (toggleDescription)="toggleListDescription()"
+    (create)="createList()"
+    (select)="selectList($event)"
+    (move)="moveList($event.index, $event.direction)"
+    (archive)="archiveList($event)"
+    (delete)="deleteList($event)"
+    (restore)="restoreList($event)" />
 
   @if (activeListId()) {
     <section class="panel">
@@ -90,23 +47,11 @@
   }
 
   @if (auth.admin()) {
-    <section class="panel">
-      <h2>Dostęp do aplikacji</h2>
-      <form (ngSubmit)="addAllowedUser()">
-        <label>E-mail Google<input type="email" [(ngModel)]="allowedEmail" name="allowedEmail" required placeholder="osoba@gmail.com" /></label>
-        <label>Imię i nazwisko <span class="optional">(opcjonalnie)</span><input [(ngModel)]="allowedName" name="allowedName" placeholder="Jan Kowalski" /></label>
-        <button class="primary" type="submit">Dodaj osobę</button>
-      </form>
-      <div class="allowed-list">
-        @for (user of allowedUsers(); track user.id) {
-          @if (user.active) {
-            <article>
-              <span>{{ user.displayName ?? '' }} {{ user.email }}</span>
-              <button type="button" class="danger" (click)="removeAllowedUser(user.email)">Wyłącz</button>
-            </article>
-          }
-        }
-      </div>
-    </section>
+    <app-allowed-users
+      [users]="allowedUsers()"
+      [(email)]="allowedEmail"
+      [(name)]="allowedName"
+      (add)="addAllowedUser()"
+      (remove)="removeAllowedUser($event)" />
   }
 }

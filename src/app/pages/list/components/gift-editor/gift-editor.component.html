@@ -1,0 +1,23 @@
+<section class="gift-editor">
+  @if (!open) {
+    <button class="primary" type="button" (click)="openEditor.emit()">Dodaj prezent</button>
+  } @else {
+    <form (ngSubmit)="save.emit()">
+      <label>
+        <span>Nazwa</span>
+        <input [ngModel]="name" (ngModelChange)="nameChange.emit($event)" name="giftName" required placeholder="Nazwa prezentu" />
+      </label>
+      <button type="button" (click)="toggleDescription.emit()">
+        {{ descriptionOpen ? 'Ukryj opis' : 'Dodaj opis' }}
+      </button>
+      <button class="primary" type="submit">{{ editingId ? 'Zapisz' : 'Dodaj' }}</button>
+      <button type="button" (click)="cancel.emit()">Anuluj</button>
+      @if (descriptionOpen) {
+        <label class="gift-description-field">
+          <span>Opis</span>
+          <textarea [ngModel]="description" (ngModelChange)="descriptionChange.emit($event)" name="giftDescription" placeholder="Opcjonalny opis prezentu"></textarea>
+        </label>
+      }
+    </form>
+  }
+</section>

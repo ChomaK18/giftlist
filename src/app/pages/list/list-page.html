@@ -62,29 +62,16 @@
     <p class="success">{{ success() }}</p>
   }
 
-  <section class="gift-editor">
-    @if (!giftEditorOpen) {
-      <button class="primary" type="button" (click)="openGiftEditor()">Dodaj prezent</button>
-    } @else {
-      <form (ngSubmit)="saveGift()">
-        <label>
-          <span>Nazwa</span>
-          <input [(ngModel)]="giftName" name="giftName" required placeholder="Nazwa prezentu" />
-        </label>
-        <button type="button" (click)="toggleGiftDescription()">
-          {{ giftDescriptionOpen ? 'Ukryj opis' : 'Dodaj opis' }}
-        </button>
-        <button class="primary" type="submit">{{ editingGiftId ? 'Zapisz' : 'Dodaj' }}</button>
-        <button type="button" (click)="cancelGiftEdit()">Anuluj</button>
-        @if (giftDescriptionOpen) {
-          <label class="gift-description-field">
-            <span>Opis</span>
-            <textarea [(ngModel)]="giftDescription" name="giftDescription" placeholder="Opcjonalny opis prezentu"></textarea>
-          </label>
-        }
-      </form>
-    }
-  </section>
+  <app-gift-editor
+    [open]="giftEditorOpen"
+    [editingId]="editingGiftId"
+    [(name)]="giftName"
+    [(description)]="giftDescription"
+    [descriptionOpen]="giftDescriptionOpen"
+    (openEditor)="openGiftEditor()"
+    (cancel)="cancelGiftEdit()"
+    (save)="saveGift()"
+    (toggleDescription)="toggleGiftDescription()" />
 
   @if (canSeeState()) {
     <nav class="status-filter" aria-label="Filtruj prezenty po statusie">
@@ -106,71 +93,20 @@
   <section class="gift-grid">
     @for (gift of filteredGifts(); track gift.id) {
       @let state = stateFor(gift.id);
-      <article class="gift-card"
-        [class.free]="state?.status === 'free'"
-        [class.reserved]="state?.status === 'reserved'"
-        [class.purchased]="state?.status === 'purchased'">
-        <div class="card-head">
-          <h2>{{ gift.name }}</h2>
-          @if (canSeeState() && state) {
-            <span class="badge" [class.reserved]="state.status === 'reserved'" [class.purchased]="state.status === 'purchased'">
-              @if (state.status === 'free') { Wolny }
-              @if (state.status === 'reserved') { Zarezerwowany }
-              @if (state.status === 'purchased') { Kupiony }
-            </span>
-          }
-        </div>
-        @if (gift.description) {
-          <p class="description">{{ gift.description }}</p>
-        }
-        @if (canSeeState() && (state?.status === 'reserved' || state?.status === 'purchased')) {
-          <p class="by">
-            {{ state.status === 'purchased' ? 'Kupione przez:' : 'Rezerwacja:' }}
-            {{ state.reservedByName ?? 'Uczestnik' }}
-          </p>
-        }
-        @if (isAdmin()) {
-          <div class="gift-card-actions">
-            <button type="button" (click)="editGift(gift)">Edytuj</button>
-            <button type="button" class="danger" (click)="deleteGift(gift.id)">Usuń</button>
-          </div>
-        }
-        @if (!isRecipient() && state) {
-          @if (state.status === 'free') {
-            <button class="primary" type="button" [disabled]="isPending(gift.id)" (click)="reserve(gift.id)">
-              {{ isPending(gift.id) ? 'Rezerwowanie…' : 'Zarezerwuj' }}
-            </button>
-          } @else if (state.status === 'reserved') {
-            @if (isReservedByMe(gift.id) || isAdmin()) {
-              <div class="actions">
-                @if (isReservedByMe(gift.id)) {
-                  <button type="button" [disabled]="isPending(gift.id)" (click)="purchased(gift.id)">
-                    {{ isPending(gift.id) ? 'Zapisywanie…' : 'Kupione' }}
-                  </button>
-                }
-                <button type="button" class="danger" [disabled]="isPending(gift.id)" (click)="release(gift.id)">
-                  {{ isAdmin() ? 'Usuń rezerwację' : 'Anuluj' }}
-                </button>
-              </div>
-            }
-          } @else if (state.status === 'purchased') {
-            @if (isReservedByMe(gift.id) || isAdmin()) {
-              <div class="actions">
-                @if (isReservedByMe(gift.id)) {
-                  <button type="button" [disabled]="isPending(gift.id)" (click)="undoPurchased(gift.id)">
-                    {{ isPending(gift.id) ? 'Zapisywanie…' : 'Anuluj zakup' }}
-                  </button>
-                }
-                @if (isAdmin()) {
-                  <button type="button" class="danger" [disabled]="isPending(gift.id)" (click)="release(gift.id)">
-                    Usuń rezerwację
-                  </button>
-                }
-              </div>
-              }
-            }
-          }
-      </article>
+      <app-gift-card
+        [gift]="gift"
+        [state]="state"
+        [canSeeState]="canSeeState()"
+        [isAdmin]="isAdmin()"
+        [isRecipient]="isRecipient()"
+        [isReservedByMe]="isReservedByMe(gift.id)"
+        [isPending]="isPending(gift.id)"
+        (edit)="editGift($event)"
+        (delete)="deleteGift($event)"
+        (reserve)="reserve($event)"
+        (purchased)="purchased($event)"
+        (release)="release($event)"
+        (undoPurchased)="undoPurchased($event)" />
     } @empty {
       @if (gifts().length === 0) {
         <div class="state-card">Ta lista nie ma jeszcze prezentów.</div>

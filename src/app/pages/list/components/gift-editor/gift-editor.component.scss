@@ -1,0 +1,12 @@
+.gift-editor { max-width: 980px; margin: 18px auto 0; padding: 0 20px; }
+.gift-editor form { display: grid; grid-template-columns: minmax(180px, 1fr) auto auto auto; align-items: end; gap: 8px; }
+.gift-editor label { min-width: 0; }
+.gift-editor label span { display: block; }
+.gift-editor input { margin-top: 4px; }
+.gift-editor form button { min-width: 96px; }
+.gift-editor form button[type="button"] { margin-bottom: 0; }
+.gift-editor .gift-description-field { grid-column: 1 / -1; }
+@media (max-width: 520px) {
+  .gift-editor form { grid-template-columns: 1fr; }
+  .gift-editor form button { width: 100%; }
+}

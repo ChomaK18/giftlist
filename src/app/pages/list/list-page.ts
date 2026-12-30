@@ -1,13 +1,14 @@
 import { Component, DestroyRef, effect, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthStore } from '../../core/auth.store';
 import { GiftService } from '../../core/gift.service';
 import { Gift, GiftList, GiftState, GiftStatus } from '../../core/models';
+import { GiftCardComponent } from './components/gift-card/gift-card.component';
+import { GiftEditorComponent } from './components/gift-editor/gift-editor.component';
 
 @Component({
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [RouterLink, GiftCardComponent, GiftEditorComponent],
   templateUrl: './list-page.html',
   styleUrl: './list-page.scss',
 })

@@ -10,25 +10,4 @@
 .panel > label { margin: 12px 0; }
 .check { display: flex; align-items: center; gap: 8px; }
 .check input { width: 18px; margin: 0; }
-.gift-admin-list, .allowed-list { display: grid; gap: 8px; margin-top: 16px; }
-.gift-admin-list article, .allowed-list article { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
-.gift-admin-list p { margin: 4px 0 0; color: var(--text-muted); }
-.actions { display: flex; gap: 8px; }
-.allowed-list article span { overflow-wrap: anywhere; }
-.optional { color: var(--text-muted); font-weight: 400; }
-.list-editor { display: grid; grid-template-columns: minmax(180px, 1fr) auto auto auto; align-items: end; gap: 8px; }
-.list-description-field { grid-column: 1 / -1; }
-.list-admin-list { display: grid; gap: 8px; margin-top: 16px; }
-.list-admin-list article { display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 1px solid var(--border); border-radius: 12px; padding: 8px; }
-.list-admin-list article.active { border-color: var(--green); background: var(--green-soft); }
-.list-name { flex: 1; border: 0; background: transparent; text-align: left; font-weight: 700; }
-.list-actions { display: flex; gap: 6px; }
-.list-actions button { min-width: 42px; }
-@media (max-width: 520px) {
-  .list-editor { grid-template-columns: 1fr; }
-  .list-editor button { width: 100%; }
-  .list-admin-list article { align-items: stretch; flex-direction: column; }
-  .list-actions button { flex: 1; }
-  .list-actions { width: 100%; }
-}
 .error, .success, .state { max-width: 760px; margin: 18px auto; }
