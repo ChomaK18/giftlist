@@ -83,8 +83,20 @@ export class ListPage {
 
   protected filteredGifts(): Gift[] {
     const filter = this.statusFilter();
-    if (filter === 'all') return this.gifts();
-    return this.gifts().filter((gift) => this.stateFor(gift.id)?.status === filter);
+    const gifts = filter === 'all'
+      ? this.gifts()
+      : this.gifts().filter((gift) => this.stateFor(gift.id)?.status === filter);
+    const statusOrder: Record<GiftStatus, number> = {
+      free: 0,
+      reserved: 1,
+      purchased: 2,
+    };
+    return [...gifts].sort((a, b) => {
+      const aStatus = this.stateFor(a.id)?.status;
+      const bStatus = this.stateFor(b.id)?.status;
+      const statusDifference = (aStatus ? statusOrder[aStatus] : 3) - (bStatus ? statusOrder[bStatus] : 3);
+      return statusDifference || a.name.localeCompare(b.name, 'pl', { sensitivity: 'base' });
+    });
   }
 
   protected setStatusFilter(filter: GiftStatus | 'all'): void {

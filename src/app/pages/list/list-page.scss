@@ -13,8 +13,10 @@
 .admin-link { display: block; max-width: 940px; margin: 14px auto 0; color: var(--green); text-align: right; padding: 0 20px; }
 .privacy-note { max-width: 940px; margin: 12px auto; padding: 12px 20px; color: var(--text-muted); }
 .gift-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 14px; max-width: 980px; margin: 12px auto 0; padding: 0 20px; }
-.gift-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px; box-shadow: 0 8px 28px var(--shadow); }
-.gift-card.purchased { opacity: .72; }
+.gift-card { background: var(--surface); border: 2px solid var(--border); border-radius: 18px; padding: 18px; box-shadow: 0 8px 28px var(--shadow); }
+.gift-card.free { border-color: var(--green); }
+.gift-card.reserved { border-color: var(--warning); }
+.gift-card.purchased { border-color: var(--text-muted); }
 .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .card-head h2 { font-size: 19px; margin: 0; }
 .description, .by { color: var(--text-muted); line-height: 1.45; }
