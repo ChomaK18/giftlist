@@ -9,6 +9,8 @@ export interface GiftList {
   participantIds: string[];
   obdarowanyUserId: string | null;
   hideGiftStatus: boolean;
+  archived?: boolean;
+  archivedAt?: Timestamp | null;
   createdBy: string;
   createdAt: Timestamp;
   updatedAt: Timestamp;

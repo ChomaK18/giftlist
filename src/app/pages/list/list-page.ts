@@ -38,9 +38,10 @@ export class ListPage {
       if (this.auth.allowed() && !this.unsubLists) {
         this.unsubLists = this.giftsApi.watchLists((lists) => {
           this.lists.set(lists);
-          const activeStillExists = lists.some((list) => list.id === this.activeListId());
-          if (lists.length && !activeStillExists) {
-            this.activeListId.set(lists[0].id);
+          const activeLists = lists.filter((list) => list.archived !== true);
+          const activeStillExists = activeLists.some((list) => list.id === this.activeListId());
+          if (!activeStillExists) {
+            this.activeListId.set(activeLists[0]?.id ?? '');
           }
           this.watchActiveList();
         }, () => {
@@ -54,7 +55,11 @@ export class ListPage {
   }
 
   protected activeList(): GiftList | null {
-    return this.lists().find((list) => list.id === this.activeListId()) ?? null;
+    return this.activeLists().find((list) => list.id === this.activeListId()) ?? null;
+  }
+
+  protected activeLists(): GiftList[] {
+    return this.lists().filter((list) => list.archived !== true);
   }
 
   protected stateFor(giftId: string): GiftState | null {

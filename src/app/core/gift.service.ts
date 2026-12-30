@@ -69,6 +69,8 @@ export class GiftService {
       participantIds: [input.uid],
       obdarowanyUserId: null,
       hideGiftStatus: false,
+      archived: false,
+      archivedAt: null,
       sortOrder: input.sortOrder,
       createdBy: input.uid,
       createdAt: serverTimestamp(),
@@ -80,6 +82,22 @@ export class GiftService {
   async updateList(listId: string, data: Partial<GiftList>): Promise<void> {
     await updateDoc(doc(this.db, 'lists', listId), {
       ...data,
+      updatedAt: serverTimestamp(),
+    });
+  }
+
+  async archiveList(listId: string): Promise<void> {
+    await updateDoc(doc(this.db, 'lists', listId), {
+      archived: true,
+      archivedAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  }
+
+  async restoreList(listId: string): Promise<void> {
+    await updateDoc(doc(this.db, 'lists', listId), {
+      archived: false,
+      archivedAt: null,
       updatedAt: serverTimestamp(),
     });
   }

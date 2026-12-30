@@ -44,8 +44,9 @@ export class AdminPage {
 
     const unsub = this.api.watchLists((lists) => {
       this.lists.set(lists);
-      if (!this.activeListId() && lists.length) {
-        this.selectList(lists[0].id);
+      const firstActive = lists.find((list) => list.archived !== true);
+      if (!this.activeListId() && firstActive) {
+        this.selectList(firstActive.id);
       }
     });
     this.destroyRef.onDestroy(unsub);
@@ -53,6 +54,14 @@ export class AdminPage {
 
   protected activeList(): GiftList | null {
     return this.lists().find((list) => list.id === this.activeListId()) ?? null;
+  }
+
+  protected activeLists(): GiftList[] {
+    return this.lists().filter((list) => list.archived !== true);
+  }
+
+  protected archivedLists(): GiftList[] {
+    return this.lists().filter((list) => list.archived === true);
   }
 
   protected isAdmin(): boolean {
@@ -97,6 +106,33 @@ export class AdminPage {
     }
   }
 
+  protected async archiveList(listId: string): Promise<void> {
+    const list = this.lists().find((item) => item.id === listId);
+    if (!list || !window.confirm(`Czy na pewno chcesz zarchiwizować listę „${list.name}”?`)) return;
+
+    this.clearMessages();
+    try {
+      await this.api.archiveList(list.id);
+      if (this.activeListId() === list.id) this.activeListId.set('');
+      this.success.set('Lista została zarchiwizowana.');
+    } catch (error) {
+      this.error.set(this.errorMessage(error));
+    }
+  }
+
+  protected async restoreList(listId: string): Promise<void> {
+    const list = this.lists().find((item) => item.id === listId);
+    if (!list) return;
+
+    this.clearMessages();
+    try {
+      await this.api.restoreList(list.id);
+      this.success.set('Lista została przywrócona.');
+    } catch (error) {
+      this.error.set(this.errorMessage(error));
+    }
+  }
+
   protected openListEditor(): void {
     this.listName = '';
     this.listDescription = '';
@@ -118,10 +154,11 @@ export class AdminPage {
 
   protected async moveList(index: number, direction: -1 | 1): Promise<void> {
     const target = index + direction;
-    if (target < 0 || target >= this.lists().length) return;
-    const reordered = [...this.lists()];
+    const activeLists = this.activeLists();
+    if (target < 0 || target >= activeLists.length) return;
+    const reordered = [...activeLists];
     [reordered[index], reordered[target]] = [reordered[target], reordered[index]];
-    this.lists.set(reordered);
+    this.lists.set([...reordered, ...this.archivedLists()]);
     this.clearMessages();
     try {
       await this.api.reorderLists(reordered);

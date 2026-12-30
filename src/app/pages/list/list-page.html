@@ -34,9 +34,12 @@
     <button type="button" (click)="signOut()">Wyloguj się</button>
   </section>
 } @else {
-  @if (lists().length > 1) {
+  @if (!activeList()) {
+    <div class="state-card">Brak aktywnych list. Zarchiwizowane listy można przywrócić w panelu administratora.</div>
+  } @else {
+    @if (activeLists().length > 1) {
     <nav class="list-picker" aria-label="Listy">
-      @for (list of lists(); track list.id) {
+      @for (list of activeLists(); track list.id) {
         <button type="button" [class.active]="list.id === activeListId()" (click)="selectList(list.id)">
           {{ list.name }}
         </button>
@@ -117,8 +120,11 @@
         @if (gift.description) {
           <p class="description">{{ gift.description }}</p>
         }
-        @if (canSeeState() && state?.status === 'reserved') {
-          <p class="by">Rezerwacja: {{ state.reservedByName }}</p>
+        @if (canSeeState() && (state?.status === 'reserved' || state?.status === 'purchased')) {
+          <p class="by">
+            {{ state.status === 'purchased' ? 'Kupione przez:' : 'Rezerwacja:' }}
+            {{ state.reservedByName ?? 'Uczestnik' }}
+          </p>
         }
         @if (isAdmin()) {
           <div class="gift-card-actions">
@@ -158,9 +164,9 @@
                   </button>
                 }
               </div>
+              }
             }
           }
-        }
       </article>
     } @empty {
       @if (gifts().length === 0) {
@@ -170,4 +176,5 @@
       }
     }
   </section>
+}
 }

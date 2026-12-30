@@ -41,23 +41,41 @@
       }
 
       <div class="list-admin-list">
-        @for (list of lists(); track list.id; let i = $index) {
+        @for (list of activeLists(); track list.id; let i = $index) {
           <article [class.active]="list.id === activeListId()">
             <button class="list-name" type="button" (click)="selectList(list.id)">{{ list.name }}</button>
             <div class="list-actions">
               <button type="button" [disabled]="i === 0" (click)="moveList(i, -1)" aria-label="Przenieś w górę">↑</button>
-              <button type="button" [disabled]="i === lists().length - 1" (click)="moveList(i, 1)" aria-label="Przenieś w dół">↓</button>
+              <button type="button" [disabled]="i === activeLists().length - 1" (click)="moveList(i, 1)" aria-label="Przenieś w dół">↓</button>
+              <button type="button" (click)="archiveList(list.id)">Archiwizuj</button>
               <button type="button" class="danger" (click)="deleteList(list.id)">Usuń</button>
             </div>
           </article>
         }
       </div>
     } @else {
-      @for (list of lists(); track list.id) {
+      @for (list of activeLists(); track list.id) {
         <button type="button" [class.active]="list.id === activeListId()" (click)="selectList(list.id)">{{ list.name }}</button>
       }
     }
   </section>
+
+  @if (auth.admin() && archivedLists().length) {
+    <section class="panel">
+      <h2>Archiwum</h2>
+      <div class="list-admin-list">
+        @for (list of archivedLists(); track list.id) {
+          <article>
+            <span class="list-name">{{ list.name }}</span>
+            <div class="list-actions">
+              <button type="button" (click)="restoreList(list.id)">Przywróć</button>
+              <button type="button" class="danger" (click)="deleteList(list.id)">Usuń na stałe</button>
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+  }
 
   @if (activeListId()) {
     <section class="panel">
